@@ -227,7 +227,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
   // ---------- State ----------
   const S = {
     tab: "week", monday: mondayOf(new Date()),
-    events: [], custody: [], meals: {}, shopping: [], suggestions: [], settings: {}, chores: {},
+    events: [], custody: [], meals: {}, shopping: [], suggestions: [], settings: {}, chores: {}, holidays: [],
     gcal: {}, gcalStatus: "", dbReady: false,
     pending: null, busy: false,
   };
@@ -235,12 +235,18 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
   let db = null, sample = null, mcp = null;
 
   // ---------- Custody ----------
+  // School holidays switch the normal pattern off for the listed kids; custody blocks (here: true) say which nights are ours.
+  function holidayFor(kid, k) {
+    for (const h of S.holidays) if ((h.kids || []).includes(kid) && h.from <= k && k <= h.to) return h;
+    return null;
+  }
   function exceptionFor(kid, k) {
     let hit = null;
     for (const c of S.custody) if (c.kid === kid && c.from <= k && k <= c.to) hit = c;
     return hit;
   }
   function baseNight(kid, d) {
+    if (holidayFor(kid, key(d))) return false;
     const wd = dow(d);
     if (KID[kid].side === "K") {
       const diff = Math.round((parseKey(key(d)) - parseKey(ANCHOR)) / 864e5);
@@ -260,7 +266,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
     for (const k of KIDS) {
       const ex = exceptionFor(k.id, key(d));
       if (nightHere(k.id, d)) out.push({ kid: k.id, mode: "night", changed: !!ex });
-      else if (k.side === "R" && dow(d) === 5 && nightHere(k.id, addDays(d, -1))) out.push({ kid: k.id, mode: "day", changed: !!ex, note: "until 5:30" });
+      else if (k.side === "R" && dow(d) === 5 && !holidayFor(k.id, key(d)) && nightHere(k.id, addDays(d, -1))) out.push({ kid: k.id, mode: "day", changed: !!ex, note: "until 5:30" });
     }
     return out;
   }
@@ -270,7 +276,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
   function handoversOn(d) {
     const prev = addDays(d, -1), out = [];
     const kSide = KIDS.filter(k => k.side === "K").map(k => k.id);
-    const special = id => !!(exceptionFor(id, key(d)) || exceptionFor(id, key(prev)));
+    const special = id => !!(exceptionFor(id, key(d)) || exceptionFor(id, key(prev)) || holidayFor(id, key(d)) || holidayFor(id, key(prev)));
     const leave = kSide.filter(id => nightHere(id, prev) && !nightHere(id, d));
     const arrive = kSide.filter(id => !nightHere(id, prev) && nightHere(id, d));
     const v = (ids, one, many) => ids.length > 1 ? many : one;
@@ -600,6 +606,7 @@ Reply with ONLY a JSON object {"actions":[...]} using these action shapes:
 {"type":"meal","date":"YYYY-MM-DD","name":string,"ingredients":[{"name":string,"qty":string,"shop":"tesco"}]}
 {"type":"custody","kid":id,"from":"YYYY-MM-DD","to":"YYYY-MM-DD","here":true|false,"note":string or null}
 {"type":"dishwasher","date":"YYYY-MM-DD","kid":id}
+{"type":"holiday","name":string,"kids":[ids],"from":"YYYY-MM-DD","to":"YYYY-MM-DD"}
 {"type":"answer","text":string}
 Rules:
 - One message can produce several actions.
@@ -608,6 +615,7 @@ Rules:
 - meal: ingredients sized for the dinner headcount on that date, in UK supermarket quantities (e.g. "500g", "1 pack"). Leave out salt, pepper, oil and other cupboard basics.
 - Poppy is pescatarian (eats fish, no meat). The family still has meat when she's home: if Poppy is home that night and the meal contains meat, keep the meal as asked and add a vegetarian version of the same meal for her (e.g. "Fajitas (veggie for Poppy: halloumi)"), including those extra ingredients. If they ask for fish, that suits everyone.
 - dishwasher: use when someone says which child did (or will do) the dishwasher on a date, e.g. a swap. Questions about whose turn it is get an "answer" using the 14 days above.
+- holiday: a school holiday where the normal pattern stops for those kids (from/to are the holiday's nights). Holidays are split equally with the other parent, so pair it with custody actions (here: true) for the nights the kids are with us. If they don't say which nights, ask.
 - custody: "here": true means the child sleeps at ours on those nights. Use for swaps, holidays and changes. from/to are night dates, inclusive.
 - A question gets one "answer" action, written briefly and warmly, using the 14 days above. Use UK date style.
 - If the message is unclear, return an "answer" asking one short question.`;
@@ -642,6 +650,7 @@ Rules:
     if (a.type === "event") return a.title + " · " + (a.date ? longDate(parseKey(a.date)) : "?") + (a.time ? " " + a.time : "") + (kids(a.kids) ? " · " + kids(a.kids) : "") + (a.who ? " · " + a.who : "") + (a.repeatWeeks > 1 ? " · weekly × " + a.repeatWeeks : "");
     if (a.type === "shopping") return "Shopping: " + (a.items || []).map(i => i.name + (i.qty ? " (" + i.qty + ")" : "") + (i.shop === "aldi" ? " at Aldi" : "")).join(", ");
     if (a.type === "meal") return "Dinner " + (a.date ? longDate(parseKey(a.date)) : "?") + ": " + a.name + " · " + (a.ingredients || []).length + " ingredients to Tesco";
+    if (a.type === "holiday") return (a.name || "School holiday") + " for " + kids(a.kids) + ": normal pattern off " + (a.from ? longDate(parseKey(a.from)) : "?") + " to " + (a.to ? longDate(parseKey(a.to)) : "?");
     if (a.type === "dishwasher") return "Dishwasher " + (a.date ? longDate(parseKey(a.date)) : "?") + ": " + (KID[a.kid]?.name || a.kid);
     if (a.type === "custody") return (KID[a.kid]?.name || a.kid) + (a.here ? " with us" : " not with us") + " " + (a.from === a.to ? "on the night of " + longDate(parseKey(a.from)) : "nights " + longDate(parseKey(a.from)) + " to " + longDate(parseKey(a.to))) + (a.note ? " · " + a.note : "");
     return "";
@@ -678,6 +687,8 @@ Rules:
         } else if (a.type === "meal" && a.date) {
           await db.doc("meals/" + a.date).set({ date: a.date, name: String(a.name), ingredients: a.ingredients || [], updatedAt: Date.now() });
           for (const i of a.ingredients || []) if (i.name) await addShopping({ name: String(i.name), qty: i.qty, shop: i.shop, source: "meal" });
+        } else if (a.type === "holiday" && a.from && a.to) {
+          await db.collection("holidays").add({ name: String(a.name || "School holiday"), kids: (a.kids || []).filter(k => KID[k]), from: a.from, to: a.to, createdAt: Date.now() });
         } else if (a.type === "dishwasher" && KID[a.kid] && a.date) {
           await db.doc("chores/" + a.date).set({ kid: a.kid, done: false, updatedAt: Date.now() });
         } else if (a.type === "custody" && KID[a.kid] && a.from) {
@@ -905,6 +916,7 @@ ${full.map(f => `=== id: ${f.id}\nFrom: ${f.sender}\nDate: ${f.date}\nSubject: $
     sub("shopping", v => S.shopping = v);
     sub("suggestions", v => S.suggestions = v);
     sub("chores", v => S.chores = Object.fromEntries(v.map(c => [c.id, c])));
+    sub("holidays", v => S.holidays = v);
     sub("settings", v => S.settings = v.find(x => x.id === "main") || {});
   });
   claude.use("sample").then(s => {

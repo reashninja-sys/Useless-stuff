@@ -33,6 +33,13 @@ reads it for now and should eventually replace it.
 - **Cora:** Thursday and Friday nights; goes home Saturday 5:30pm.
 - Half-terms and holidays are handled as exceptions (the calendar already
   shows entries such as "R kids half term (5.30 pick up)").
+- **School holidays** are split equally with the other parent for both sets
+  of kids. In the app a holiday switches the normal pattern off for those kids,
+  and "with us" blocks say which nights are ours. Imported from the shared
+  calendar: Christmas 2026 for both sets; February half term, Easter, May half
+  term and summer 2027 for Oli, Poppy and Leo. Still missing: Eric and Cora's
+  holidays from February 2027 onwards. Holiday dates use the published
+  Peterborough 2026-27 dates (to confirm against each school).
 - **Handovers:** Oli, Poppy and Leo always change over at school. Reash drops
   Eric and Cora back at 5:30pm on Saturdays.
 
