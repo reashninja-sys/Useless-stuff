@@ -139,6 +139,16 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
 .manual legend { font-size: 12px; color: var(--muted); padding: 0; margin-bottom: 4px; }
 .pick { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
 .pick input { accent-color: var(--accent); margin: 0; }
+.dish { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.dish .lbl { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); width: 52px; flex: none; }
+.dish label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.dish input { accent-color: var(--ok); width: 18px; height: 18px; margin: 0; }
+.tablewrap { overflow-x: auto; }
+.rt { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rt th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
+.rt td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
+.rt td.num, .rt th.num { text-align: right; }
+.ahead { color: var(--ok); } .behind { color: var(--warn); }
 @media (prefers-reduced-motion: no-preference) { .confirm { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(6px); opacity: .6; } } }
 </style>
 
@@ -155,6 +165,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="week" aria-selected="true">Week</button>
       <button class="tab" role="tab" data-tab="meals" aria-selected="false">Meals</button>
+      <button class="tab" role="tab" data-tab="rota" aria-selected="false">Rota</button>
       <button class="tab" role="tab" data-tab="shop" aria-selected="false">Shopping <span class="count" id="shopCount" hidden></span></button>
       <button class="tab" role="tab" data-tab="school" aria-selected="false">School <span class="count" id="schoolCount" hidden></span></button>
     </div>
@@ -216,7 +227,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
   // ---------- State ----------
   const S = {
     tab: "week", monday: mondayOf(new Date()),
-    events: [], custody: [], meals: {}, shopping: [], suggestions: [], settings: {},
+    events: [], custody: [], meals: {}, shopping: [], suggestions: [], settings: {}, chores: {},
     gcal: {}, gcalStatus: "", dbReady: false,
     pending: null, busy: false,
   };
@@ -273,6 +284,52 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
     return out;
   }
 
+  // ---------- Dishwasher rota ----------
+  // Each evening's turn is shared equally between the kids sleeping at ours that night (1/n each).
+  // The turn goes to whoever is furthest behind their running fair share; ties go to whoever did it longest ago.
+  // Shares are kept in 60ths (LCM of 1..5) so the arithmetic is exact. A recorded swap credits whoever did it.
+  const ROTA_START = "2026-11-01";
+  function computeRota(untilKey) {
+    const share = {}, done = {}, last = {}, nights = {};
+    KIDS.forEach(k => { share[k.id] = 0; done[k.id] = 0; last[k.id] = -1; nights[k.id] = 0; });
+    const days = {}, tk = todayKey(), end = parseKey(untilKey < tk ? tk : untilKey);
+    let snapshot = null;
+    for (let d = parseKey(ROTA_START), i = 0; d <= end; d = addDays(d, 1), i++) {
+      const k = key(d);
+      const present = KIDS.filter(x => nightHere(x.id, d)).map(x => x.id);
+      if (present.length) {
+        present.forEach(id => { share[id] += 60 / present.length; nights[id]++; });
+        let pick = null;
+        for (const id of present) {
+          const owed = share[id] - done[id];
+          if (!pick || owed > pick.owed || (owed === pick.owed && last[id] < last[pick.id])) pick = { id, owed };
+        }
+        const ov = S.chores[k];
+        const who = ov && present.includes(ov.kid) ? ov.kid : pick.id;
+        done[who] += 60; last[who] = i;
+        days[k] = { kid: who, planned: pick.id, swapped: who !== pick.id, done: !!(ov && ov.done && ov.kid === who), present };
+      }
+      if (k === tk) snapshot = { share: { ...share }, done: { ...done }, nights: { ...nights } };
+    }
+    return { days, snapshot };
+  }
+  function swapDishes(k, r) {
+    if (!db) return;
+    const next = r.present[(r.present.indexOf(r.kid) + 1) % r.present.length];
+    const ref = db.doc("chores/" + k);
+    (next === r.planned ? ref.delete() : ref.set({ kid: next, done: false, updatedAt: Date.now() })).catch(dbErr);
+  }
+  function tickDishes(k, r, on) {
+    if (db) db.doc("chores/" + k).set({ kid: r.kid, done: on, updatedAt: Date.now() }).catch(dbErr);
+  }
+  function dishRow(k, r) {
+    if (!r) return el("div", { class: "dish" }, el("span", { class: "lbl" }, "Dishes"), el("span", { class: "note" }, "Grown-ups (no kids home)"));
+    return el("div", { class: "dish" }, el("span", { class: "lbl" }, "Dishes"),
+      kidChip(r.kid, r.swapped ? "changed" : ""), r.swapped ? el("span", { class: "note" }, "swapped") : null,
+      r.present.length > 1 ? el("button", { class: "swap", onclick: () => swapDishes(k, r), "aria-label": "Swap dishwasher turn to the next child" }, "Swap") : null,
+      el("label", {}, el("input", { type: "checkbox", id: "dish-" + k, checked: r.done, onchange: ev => tickDishes(k, r, ev.target.checked) }), "Done"));
+  }
+
   // ---------- Items for a day ----------
   function itemsOn(k) {
     const own = S.events.filter(e => e.date === k).map(e => ({ ...e, src: "app" }));
@@ -305,7 +362,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
     const pend = S.suggestions.reduce((n, s) => n + (s.items || []).filter(i => i.status === "pending").length, 0);
     $("schoolCount").hidden = !pend; $("schoolCount").textContent = pend;
     const main = $("main");
-    main.replaceChildren(...({ week: renderWeek, meals: renderMeals, shop: renderShop, school: renderSchool })[S.tab]());
+    main.replaceChildren(...({ week: renderWeek, meals: renderMeals, rota: renderRota, shop: renderShop, school: renderSchool })[S.tab]());
   }
 
   function weekLabel() {
@@ -314,6 +371,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
   }
 
   function renderWeek() {
+    const R = computeRota(key(addDays(S.monday, 6)));
     const out = [el("div", { class: "status" + (S.gcalStatus.startsWith("!") ? " err" : "") }, weekLabel() + (S.gcalStatus ? " · " + S.gcalStatus.replace(/^!/, "") : ""))];
     if (S.gcalAllow) out.push(el("button", { class: "btn small", onclick: allowCalendar }, "Show the shared Google Calendar here"));
     const tk = todayKey();
@@ -331,6 +389,7 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
           : el("div", { class: "nokids" }, "Just the two of you tonight"),
         (h => h.length ? el("div", { class: "handover" }, h.map(t => el("div", {}, t))) : null)(handoversOn(d)),
         items.length ? el("ul", { class: "items" }, items.map(renderItem)) : null,
+        k >= ROTA_START ? dishRow(k, R.days[k]) : null,
         el("div", { class: "dinner" }, el("span", { class: "lbl" }, "Dinner"),
           meal ? el("span", {}, meal.name) : el("span", { class: "none" }, "Not planned"))
       ));
@@ -370,6 +429,43 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
         form));
     }
     return out;
+  }
+
+  function renderRota() {
+    const tk = todayKey();
+    const R = computeRota(key(addDays(parseKey(tk), 13)));
+    const snap = R.snapshot || { share: {}, done: {}, nights: {} };
+    const rows = KIDS.map(k => {
+      const share = (snap.share[k.id] || 0) / 60, done = (snap.done[k.id] || 0) / 60, bal = done - share;
+      return el("tr", {},
+        el("td", {}, kidChip(k.id)),
+        el("td", { class: "num" }, String(snap.nights[k.id] || 0)),
+        el("td", { class: "num" }, share.toFixed(1)),
+        el("td", { class: "num" }, String(done)),
+        el("td", { class: "num " + (Math.abs(bal) < 0.05 ? "" : bal > 0 ? "ahead" : "behind") }, Math.abs(bal) < 0.05 ? "even" : (bal > 0 ? "+" : "−") + Math.abs(bal).toFixed(1)));
+    });
+    const next = [];
+    for (let i = 0; i < 14; i++) {
+      const d = addDays(parseKey(tk), i), k = key(d), r = R.days[k];
+      next.push(el("li", { class: "item" },
+        el("span", { class: "t" }, DAYS[dow(d)].slice(0, 3) + " " + d.getDate()),
+        el("span", { class: "what" }, r ? kidChip(r.kid, r.swapped ? "changed" : "") : el("span", { class: "note" }, "No kids home"),
+          r && r.present.length > 1 ? el("div", { class: "meta" }, "Also home: " + r.present.filter(x => x !== r.kid).map(x => KID[x].name).join(", ")) : null),
+        el("span")));
+    }
+    return [
+      el("section", { class: "shop" },
+        el("div", { class: "shophead" }, el("h2", {}, "Dishwasher rota")),
+        el("p", { class: "note" }, "One child does the dishwasher each evening. That evening's job is shared equally between the kids sleeping at ours, so a night with three kids home counts as a third of a turn each. Whoever is furthest behind their fair share does it. Swaps are fine: the rota evens itself out afterwards."),
+        el("div", { class: "tablewrap" }, el("table", { class: "rt" },
+          el("thead", {}, el("tr", {}, el("th", {}, "Since 1 Nov"), el("th", { class: "num" }, "Nights"), el("th", { class: "num" }, "Fair share"), el("th", { class: "num" }, "Done"), el("th", { class: "num" }, "Balance"))),
+          el("tbody", {}, rows))),
+        el("p", { class: "note" }, "Counts up to and including tonight. Balance is turns done minus fair share; it never drifts far from even because the next turn always goes to whoever is most behind.")),
+      el("section", { class: "shop" },
+        el("div", { class: "shophead" }, el("h2", {}, "Next two weeks")),
+        el("ul", { class: "items" }, next),
+        el("p", { class: "note" }, "Future turns update automatically if who's staying changes. Use Swap on the Week tab when someone does it instead."))
+    ];
   }
 
   function renderShop() {
@@ -468,12 +564,13 @@ input[type=date], input[type=time] { font: inherit; color: var(--ink); backgroun
   function contextText() {
     const lines = [];
     const start = parseKey(todayKey());
+    const R = computeRota(key(addDays(start, 13)));
     for (let i = 0; i < 14; i++) {
       const d = addDays(start, i), k = key(d);
       const kids = kidsOn(d).map(x => KID[x.kid].name + (x.mode === "day" ? " (daytime, leaves 5:30pm)" : ""));
       const items = itemsOn(k).map(e => (e.time ? e.time + " " : "") + e.title);
       lines.push(longDate(d) + " [" + k + "]: kids here: " + (kids.join(", ") || "none") + "; dinner for " + dinnerCount(d) +
-        (S.meals[k] ? " (" + S.meals[k].name + ")" : "") + (items.length ? "; on: " + items.join("; ") : ""));
+        (S.meals[k] ? " (" + S.meals[k].name + ")" : "") + (items.length ? "; on: " + items.join("; ") : "") + (R.days[k] ? "; dishwasher: " + KID[R.days[k].kid].name : ""));
     }
     return lines.join("\n");
   }
@@ -502,6 +599,7 @@ Reply with ONLY a JSON object {"actions":[...]} using these action shapes:
 {"type":"shopping","items":[{"name":string,"qty":string or null,"shop":"tesco"|"aldi"}]}
 {"type":"meal","date":"YYYY-MM-DD","name":string,"ingredients":[{"name":string,"qty":string,"shop":"tesco"}]}
 {"type":"custody","kid":id,"from":"YYYY-MM-DD","to":"YYYY-MM-DD","here":true|false,"note":string or null}
+{"type":"dishwasher","date":"YYYY-MM-DD","kid":id}
 {"type":"answer","text":string}
 Rules:
 - One message can produce several actions.
@@ -509,6 +607,7 @@ Rules:
 - repeatWeeks: for "every Tuesday" style requests, the number of weekly repeats to create (default 8, max 12, stop before the Christmas holidays if they say term time).
 - meal: ingredients sized for the dinner headcount on that date, in UK supermarket quantities (e.g. "500g", "1 pack"). Leave out salt, pepper, oil and other cupboard basics.
 - Poppy is pescatarian (eats fish, no meat). The family still has meat when she's home: if Poppy is home that night and the meal contains meat, keep the meal as asked and add a vegetarian version of the same meal for her (e.g. "Fajitas (veggie for Poppy: halloumi)"), including those extra ingredients. If they ask for fish, that suits everyone.
+- dishwasher: use when someone says which child did (or will do) the dishwasher on a date, e.g. a swap. Questions about whose turn it is get an "answer" using the 14 days above.
 - custody: "here": true means the child sleeps at ours on those nights. Use for swaps, holidays and changes. from/to are night dates, inclusive.
 - A question gets one "answer" action, written briefly and warmly, using the 14 days above. Use UK date style.
 - If the message is unclear, return an "answer" asking one short question.`;
@@ -543,6 +642,7 @@ Rules:
     if (a.type === "event") return a.title + " · " + (a.date ? longDate(parseKey(a.date)) : "?") + (a.time ? " " + a.time : "") + (kids(a.kids) ? " · " + kids(a.kids) : "") + (a.who ? " · " + a.who : "") + (a.repeatWeeks > 1 ? " · weekly × " + a.repeatWeeks : "");
     if (a.type === "shopping") return "Shopping: " + (a.items || []).map(i => i.name + (i.qty ? " (" + i.qty + ")" : "") + (i.shop === "aldi" ? " at Aldi" : "")).join(", ");
     if (a.type === "meal") return "Dinner " + (a.date ? longDate(parseKey(a.date)) : "?") + ": " + a.name + " · " + (a.ingredients || []).length + " ingredients to Tesco";
+    if (a.type === "dishwasher") return "Dishwasher " + (a.date ? longDate(parseKey(a.date)) : "?") + ": " + (KID[a.kid]?.name || a.kid);
     if (a.type === "custody") return (KID[a.kid]?.name || a.kid) + (a.here ? " with us" : " not with us") + " " + (a.from === a.to ? "on the night of " + longDate(parseKey(a.from)) : "nights " + longDate(parseKey(a.from)) + " to " + longDate(parseKey(a.to))) + (a.note ? " · " + a.note : "");
     return "";
   }
@@ -578,6 +678,8 @@ Rules:
         } else if (a.type === "meal" && a.date) {
           await db.doc("meals/" + a.date).set({ date: a.date, name: String(a.name), ingredients: a.ingredients || [], updatedAt: Date.now() });
           for (const i of a.ingredients || []) if (i.name) await addShopping({ name: String(i.name), qty: i.qty, shop: i.shop, source: "meal" });
+        } else if (a.type === "dishwasher" && KID[a.kid] && a.date) {
+          await db.doc("chores/" + a.date).set({ kid: a.kid, done: false, updatedAt: Date.now() });
         } else if (a.type === "custody" && KID[a.kid] && a.from) {
           await db.collection("custody").add({ kid: a.kid, from: a.from, to: a.to || a.from, here: !!a.here, note: a.note || null, createdAt: Date.now() });
         }
@@ -802,6 +904,7 @@ ${full.map(f => `=== id: ${f.id}\nFrom: ${f.sender}\nDate: ${f.date}\nSubject: $
     sub("meals", v => S.meals = Object.fromEntries(v.map(m => [m.id, m])));
     sub("shopping", v => S.shopping = v);
     sub("suggestions", v => S.suggestions = v);
+    sub("chores", v => S.chores = Object.fromEntries(v.map(c => [c.id, c])));
     sub("settings", v => S.settings = v.find(x => x.id === "main") || {});
   });
   claude.use("sample").then(s => {

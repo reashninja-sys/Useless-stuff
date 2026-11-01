@@ -1,6 +1,6 @@
 # Family Planner: Product Spec
 
-Status: **Draft v0.2** (answers folded in; prototype M0 live as a shared Claude artifact, see `prototype/`)
+Status: **Draft v0.3** (answers folded in; prototype M0 live as a shared Claude artifact, see `prototype/`)
 Owners: Reash and Kathy
 
 ---
@@ -208,6 +208,27 @@ children are with us on different days. It should remove the mental load of
   - ticked items stay visible (greyed) until the list is cleared
 
 ---
+
+### 3.6 Dishwasher rota (added v0.3)
+
+- One child does the dishwasher each evening, chosen only from the kids
+  sleeping at ours that night. Evenings with no kids home go to the adults.
+- **Fairness rule:** each evening's job is split equally between the kids home
+  that night (with three home, each earns a third of a turn of "fair share").
+  The turn goes to whoever is furthest behind their running fair share
+  (fair share minus turns done); ties go to whoever did it longest ago.
+- Kept in exact whole numbers (sixtieths, the lowest common multiple of 1 to 5),
+  so there is no rounding drift.
+- Starts fresh from Sun 1 Nov 2026.
+- **Swaps:** a Swap button on each day passes the turn to the next child at home;
+  the person who actually did it gets the credit, and the rota catches up
+  automatically. Typed messages work too ("Leo did the dishwasher tonight").
+- **Done** tick per day. A Rota tab shows nights, fair share, turns done and
+  balance per child, plus the next two weeks.
+- **Tested** against a simulated year of the real schedules: no child is ever
+  more than 1 turn from their exact fair share. With random one-off custody
+  changes the worst case is about 1.1 turns. Frequent manual swaps can
+  temporarily push someone further out, then it evens back up.
 
 ## 4. Additional feature ideas (post-MVP backlog)
 
