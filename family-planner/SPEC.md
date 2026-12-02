@@ -76,8 +76,23 @@ automation, which the app should eventually replace.
 The shopping list is split into those two lists, and Tesco's list can be
 copied in a format suited to Tesco's multi-search.
 
-**Hosting decision:** start with Option A (shared Claude artifact) as the
-working app, not just a throwaway prototype.
+**Hosting decision (updated Dec 2026):** build the real app as a web app
+installed to both phones' home screens (Option B), with its own server
+holding the data, the Claude API key and scheduled jobs. The Claude artifact
+stays as the reference prototype. A native Android app was considered and
+rejected for now: everything required works as a web app, and it is quicker
+to build and change. Budget for Claude usage of about £2 a month is fine.
+
+**Quick capture plan:**
+1. Phone: a long-press shortcut on the app icon ("Add something") that opens
+   straight to the add box with the mic ready; plus share-to-app for texts,
+   emails and screenshots.
+2. Kitchen: a private Alexa skill (development mode, linked to our Amazon
+   account, no Amazon review needed) that sends what was said to the same
+   server, e.g. "Alexa, tell [skill name] to add milk" or "Alexa, ask
+   [skill name] who's on dishes tonight". Every phrase must include the
+   skill's name; long sentences with dates may be heard imperfectly, so the
+   app keeps an undo.
 
 ---
 
