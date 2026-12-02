@@ -83,16 +83,21 @@ stays as the reference prototype. A native Android app was considered and
 rejected for now: everything required works as a web app, and it is quicker
 to build and change. Budget for Claude usage of about £2 a month is fine.
 
-**Quick capture plan:**
-1. Phone: a long-press shortcut on the app icon ("Add something") that opens
-   straight to the add box with the mic ready; plus share-to-app for texts,
-   emails and screenshots.
-2. Kitchen: a private Alexa skill (development mode, linked to our Amazon
-   account, no Amazon review needed) that sends what was said to the same
-   server, e.g. "Alexa, tell [skill name] to add milk" or "Alexa, ask
-   [skill name] who's on dishes tonight". Every phrase must include the
-   skill's name; long sentences with dates may be heard imperfectly, so the
-   app keeps an undo.
+**Quick capture plan (agreed Dec 2026):**
+1. Phone first: the add box with typing and the keyboard/browser mic, a
+   long-press shortcut on the app icon ("Add something") that opens straight
+   to it, and share-to-app from WhatsApp, email and screenshots.
+2. Only if that isn't fast enough in practice: a private Alexa skill
+   (development mode on our Amazon account, no Amazon review) that sends what
+   was said to the same server. Every phrase must include the skill's name.
+
+**Build order for the web app:**
+1. Basics: who's home (custody, holidays, handovers), calendar, shopping
+   lists, two logins, **dishwasher rota** (day 1 feature).
+2. Quick add: text and mic, icon shortcut, share from WhatsApp/email.
+3. Meals into shopping.
+4. School emails from the shared chaoticgloom inbox.
+5. Extras from section 4; Alexa skill only if phone capture misses the mark.
 
 ---
 
