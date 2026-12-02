@@ -91,6 +91,17 @@ to build and change. Budget for Claude usage of about £2 a month is fine.
    (development mode on our Amazon account, no Amazon review) that sends what
    was said to the same server. Every phrase must include the skill's name.
 
+**Hosting and account choices (confirmed Dec 2026):**
+- Claude: a separate Claude API account on the Anthropic Console (pay as you
+  go, not the Claude Pro subscription), with a **£5 monthly spending cap**.
+  The API key lives only on the server.
+- Hosting: **Supabase** free tier (database, logins, scheduled jobs; London
+  region) plus a free static web host for the page.
+- Logins: **Sign in with Google**, allow-listed accounts only: Reash, Kathy,
+  and any of the five kids who want access. Kids get a limited role (details
+  to confirm).
+- Code: a **new private GitHub repository** for the app.
+
 **Build order for the web app:**
 1. Basics: who's home (custody, holidays, handovers), calendar, shopping
    lists, two logins, **dishwasher rota** (day 1 feature).
