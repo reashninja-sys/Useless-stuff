@@ -98,8 +98,18 @@ to build and change. Budget for Claude usage of about £2 a month is fine.
 - Hosting: **Supabase** free tier (database, logins, scheduled jobs; London
   region) plus a free static web host for the page.
 - Logins: **Sign in with Google**, allow-listed accounts only: Reash, Kathy,
-  and any of the five kids who want access. Kids get a limited role (details
-  to confirm).
+  and any of the kids who want access.
+- **Two account tiers, parent and child**, with each feature switched on per
+  tier so future features can be given to either.
+  - Parents: everything.
+  - Children (to start): see only the dishwasher rota and dinner. They can
+    tick off their own dishwasher turn, add items to the shopping list,
+    request a dishwasher swap (a parent approves), and suggest their own
+    events (a parent accepts before they appear).
+  - Cora and Oli are left out for now (Family Link accounts can block
+    third-party sign-in); revisit when they ask. Start with the teenagers.
+- Data: import the prototype's custody exceptions, holidays to summer 2027
+  and school items into the new app on day one.
 - Code: a **new private GitHub repository** for the app.
 
 **Build order for the web app:**
