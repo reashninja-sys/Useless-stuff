@@ -9,9 +9,9 @@ password manager. Claude will show you a secure form when it needs one.
 
 ---
 
-**Progress (4 Dec 2026):** steps 1 to 3 done. The database is live in London
-with your data loaded, and Reash is on the list as a parent. Left: 4 (Anthropic),
-5 (Google sign-in), 6 (addresses) and 7 (web host).
+**Progress (4 Dec 2026):** steps 1 to 4 done. The database is live in London
+with your data loaded, and Reash is on the list as a parent. The Claude key is saved
+in the project's server secrets. Left: 5 (Google sign-in), 6 (addresses) and 7 (web host).
 
 ## 1. GitHub repository (2 minutes) ✅ done
 
@@ -48,7 +48,7 @@ Supabase holds the app's data, your logins and the scheduled jobs. Free tier.
 Tell Claude: "Supabase token ready". It will send a secure form for the token,
 then create the project and database.
 
-## 4. Anthropic Console (Claude API) account (10 minutes)
+## 4. Anthropic Console (Claude API) account (10 minutes) ✅ done
 
 This powers the typing, mic and email features. Separate from your Claude Pro
 subscription.
@@ -65,8 +65,9 @@ subscription.
 6. Go to **API Keys**, click **Create Key**, name it `family-planner`, and
    copy it into your password manager. It's only shown once.
 
-Tell Claude: "Anthropic key ready". It will send a secure form so the key goes
-straight into the app's server settings.
+Then in Supabase: open the **our-week** project, **Edge Functions**, **Secrets**,
+and add `ANTHROPIC_API_KEY` with the key as its value. To renew a key: create a
+new one, paste it over the old value there, then delete the old key in the Console.
 
 ## 5. Google sign-in (10 minutes, do after step 3)
 
