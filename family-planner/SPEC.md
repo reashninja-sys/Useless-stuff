@@ -140,7 +140,9 @@ saving. Sharing from other apps opens quick add. Daily limit of 60 per person.
 
 **Also built (4 Dec 2026):** weekly events (e.g. Oli's swimming on Fridays) that
 only show on weeks the child is with us and not in their school holidays, with
-single weeks can be skipped. Any event can have something to do beforehand
+single weeks can be skipped. School-day ones (swimming at school, PE) go by where the
+child slept the night before; after-school ones by where they are that evening. All
+regular events are listed on their own "Regular" tab. Any event can have something to do beforehand
 (kit, forms, money) and a reminder time; phones get notifications (parents for
 everything, kids for their own). Shared to-do list (#5)
 with owner and due date; kids can see their own jobs if switched on. Kitchen
