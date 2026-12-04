@@ -140,7 +140,9 @@ saving. Sharing from other apps opens quick add. Daily limit of 60 per person.
 
 **Also built (4 Dec 2026):** weekly events (e.g. Oli's swimming on Fridays) that
 only show on weeks the child is with us and not in their school holidays, with
-kit shown the day before; single weeks can be skipped. Shared to-do list (#5)
+single weeks can be skipped. Any event can have something to do beforehand
+(kit, forms, money) and a reminder time; phones get notifications (parents for
+everything, kids for their own). Shared to-do list (#5)
 with owner and due date; kids can see their own jobs if switched on. Kitchen
 display mode (#12). Weekly database backups (last 12 kept, downloadable).
 School email reading is not built yet (planned as a Google Apps Script).
