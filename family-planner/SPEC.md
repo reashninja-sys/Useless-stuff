@@ -145,6 +145,8 @@ single weeks can be skipped. Any event can have something to do beforehand
 everything, kids for their own). Shared to-do list (#5)
 with owner and due date; kids can see their own jobs if switched on. Kitchen
 display mode (#12). Weekly database backups (last 12 kept, downloadable).
+Dinner ideas with kids' votes and a "plan for…" picker; shopping in two stages
+("to check", then the confirmed list, no shop split); month view.
 School email reading is not built yet (planned as a Google Apps Script).
 
 ---
