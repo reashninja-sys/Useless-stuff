@@ -95,6 +95,11 @@ to build and change. Budget for Claude usage of about £2 a month is fine.
 - Claude: a separate Claude API account on the Anthropic Console (pay as you
   go, not the Claude Pro subscription), with a **£5 monthly spending cap**.
   The API key lives only on the server.
+- **Model: Claude Haiku 5.5 by default** for every Claude feature (quick add,
+  school emails), using structured outputs so answers always match the app's
+  format, and a confirmation card before saving. Estimated well under £1 a
+  month. The model is one setting; an automatic retry on Sonnet 5.5 for answers
+  that don't make sense can be added later if Haiku misreads things.
 - Hosting: **Supabase** free tier (database, logins, scheduled jobs; London
   region) plus a free static web host for the page.
 - Logins: **Sign in with Google**, allow-listed accounts only: Reash, Kathy,
