@@ -129,8 +129,14 @@ to build and change. Budget for Claude usage of about £2 a month is fine.
 private repository `reashninja-sys/family-planner`. Step 1 is built: who's
 home with handovers, week view, dinner, Tesco/Aldi lists, dishwasher rota with
 swap requests, parent and child accounts with per-feature access enforced by
-the database, and the prototype's data ready to import. It runs in demo mode
-until Supabase, Google sign-in and the web host are set up (SETUP.md).
+the database, and the prototype's data ready to import. It's live at our-week.reashninja.workers.dev
+(Cloudflare) with the database on Supabase in London.
+
+**Step 2 and 3 built (4 Dec 2026):** an "Add or ask" bar with a mic sends the
+message to a Supabase function that asks Claude Haiku 5.5 for actions (events,
+shopping, dinners with ingredients sized for who's home, who's-home changes,
+dishwasher, holidays, or an answer). A card lists them with ticks before
+saving. Sharing from other apps opens quick add. Daily limit of 60 per person.
 
 ---
 
