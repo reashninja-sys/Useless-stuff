@@ -9,9 +9,9 @@ password manager. Claude will show you a secure form when it needs one.
 
 ---
 
-**Progress (4 Dec 2026):** step 1 done, app name chosen ("Our Week"). The first
-version of the app is built and in the repository, running in demo mode until
-steps 3 to 7 are done.
+**Progress (4 Dec 2026):** steps 1 to 3 done. The database is live in London
+with your data loaded, and Reash is on the list as a parent. Left: 4 (Anthropic),
+5 (Google sign-in), 6 (addresses) and 7 (web host).
 
 ## 1. GitHub repository (2 minutes) ✅ done
 
@@ -31,7 +31,7 @@ you'd say out loud if we ever add Alexa). Ideas: **Our Week**, **Home Base**,
 **The Fridge**, **Kitchen Table**, **Who's Home**. Short and easy to say is
 best.
 
-## 3. Supabase account and access token (5 minutes)
+## 3. Supabase account and access token (5 minutes) ✅ done
 
 Supabase holds the app's data, your logins and the scheduled jobs. Free tier.
 
@@ -86,8 +86,8 @@ includes the project's ID. Claude will give you that exact address.
    access. (Up to 100 people; this also acts as a second guest list.)
 6. Go to **Credentials**, click **Create credentials** then **OAuth client ID**.
 7. Application type: **Web application**. Name: `family-planner`.
-8. Under **Authorised redirect URIs**, paste the address Claude gives you (it
-   looks like `https://<project-id>.supabase.co/auth/v1/callback`).
+8. Under **Authorised redirect URIs**, paste exactly:
+   `https://irqiszkkvmicoyefscyg.supabase.co/auth/v1/callback`
 9. Click **Create**. Copy the **Client ID** and **Client secret** into your
    password manager.
 
@@ -120,9 +120,8 @@ This puts the app on a web address you open on your phones. Free, no card.
    - Framework preset: **None**
    - Build command: `npm run build`
    - Build output directory: `dist`
-5. Under **Environment variables**, add the two values Claude gives you
-   (`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; both are safe to see,
-   they're not secrets).
+5. No environment variables are needed (the database address is already in
+   the code).
 6. Click **Save and Deploy**. Tell Claude the address it gives you.
 
 From then on, every change Claude pushes goes live on its own within a minute
