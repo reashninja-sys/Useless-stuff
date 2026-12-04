@@ -138,6 +138,13 @@ shopping, dinners with ingredients sized for who's home, who's-home changes,
 dishwasher, holidays, or an answer). A card lists them with ticks before
 saving. Sharing from other apps opens quick add. Daily limit of 60 per person.
 
+**Also built (4 Dec 2026):** weekly events (e.g. Oli's swimming on Fridays) that
+only show on weeks the child is with us and not in their school holidays, with
+kit shown the day before; single weeks can be skipped. Shared to-do list (#5)
+with owner and due date; kids can see their own jobs if switched on. Kitchen
+display mode (#12). Weekly database backups (last 12 kept, downloadable).
+School email reading is not built yet (planned as a Google Apps Script).
+
 ---
 
 ## 1. Purpose
