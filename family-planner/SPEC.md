@@ -120,6 +120,13 @@ to build and change. Budget for Claude usage of about £2 a month is fine.
 4. School emails from the shared chaoticgloom inbox.
 5. Extras from section 4; Alexa skill only if phone capture misses the mark.
 
+**Build status (4 Dec 2026):** the app is called **Our Week** and lives in the
+private repository `reashninja-sys/family-planner`. Step 1 is built: who's
+home with handovers, week view, dinner, Tesco/Aldi lists, dishwasher rota with
+swap requests, parent and child accounts with per-feature access enforced by
+the database, and the prototype's data ready to import. It runs in demo mode
+until Supabase, Google sign-in and the web host are set up (SETUP.md).
+
 ---
 
 ## 1. Purpose

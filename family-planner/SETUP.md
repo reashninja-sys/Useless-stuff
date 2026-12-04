@@ -9,7 +9,11 @@ password manager. Claude will show you a secure form when it needs one.
 
 ---
 
-## 1. GitHub repository (2 minutes)
+**Progress (4 Dec 2026):** step 1 done, app name chosen ("Our Week"). The first
+version of the app is built and in the repository, running in demo mode until
+steps 3 to 7 are done.
+
+## 1. GitHub repository (2 minutes) ✅ done
 
 1. Go to **github.com/new** (signed in as `reashninja-sys`).
 2. Repository name: `family-planner`.
@@ -20,7 +24,7 @@ password manager. Claude will show you a secure form when it needs one.
 Tell Claude: "the family-planner repo is ready". It will connect it to the
 session and push the first code.
 
-## 2. App name (whenever)
+## 2. App name ✅ done: "Our Week"
 
 Pick the name that will show under the icon on your home screens (and that
 you'd say out loud if we ever add Alexa). Ideas: **Our Week**, **Home Base**,
@@ -101,6 +105,28 @@ Write down the Google addresses for:
 Tell Claude the addresses when you're ready; they go on the app's guest list
 as parent or child accounts. (Email addresses are fine to share in the chat;
 just not passwords or keys.)
+
+## 7. Free web host: Cloudflare Pages (5 minutes, do after step 3)
+
+This puts the app on a web address you open on your phones. Free, no card.
+
+1. Go to **dash.cloudflare.com/sign-up** and create an account.
+2. In the menu, go to **Workers & Pages**, click **Create**, then the **Pages**
+   tab, then **Connect to Git**.
+3. Connect your GitHub account and give it access to **only** the
+   `family-planner` repository.
+4. Pick `family-planner`. Set:
+   - Project name: `our-week` (this becomes the address, e.g. `our-week.pages.dev`)
+   - Framework preset: **None**
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+5. Under **Environment variables**, add the two values Claude gives you
+   (`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; both are safe to see,
+   they're not secrets).
+6. Click **Save and Deploy**. Tell Claude the address it gives you.
+
+From then on, every change Claude pushes goes live on its own within a minute
+or two.
 
 ---
 
