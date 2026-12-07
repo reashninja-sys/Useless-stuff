@@ -149,7 +149,15 @@ with owner and due date; kids can see their own jobs if switched on. Kitchen
 display mode (#12). Weekly database backups (last 12 kept, downloadable).
 Dinner ideas with kids' votes and a "plan for…" picker; shopping in two stages
 ("to check", then the confirmed list, no shop split); month view.
-School email reading is not built yet (planned as a Google Apps Script).
+**School emails (7 Dec 2026):** all school mail is forwarded to chaoticgloom@gmail.com
+(Gmail filter from Reash's inbox for Newborough and AMVC; Kathy's iCloud rule for Northborough /
+ParentPay). An Apps Script there sends emails from the listed senders (edited on the School tab)
+to Our Week, which reads each with Claude, including PDF attachments, and saves a short summary,
+a needs-attention flag, useful links, who to reply to and suggested events and to-dos. Parents
+approve suggestions on a parents-only School tab; a 5pm push says what came in. Ideas carried
+over from the earlier "School Email Digest" routine: senders by domain, PDFs read, reply-to for
+no-reply senders, Message-ID links to the original, never read the same email twice.
+A private Google Calendar link (Settings) shows all events in Google Calendar, read only.
 
 ---
 
